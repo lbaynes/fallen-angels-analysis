@@ -1,0 +1,7 @@
+model,n_obs,r2,adj_r2,fixed_effects,clusters
+did_main,114843,0.20142907605516436,0.1936210142647251,issuer + month,issuer + month
+did_pretrend_clean,92436,0.21472376209628463,0.2051705022707072,issuer + month,issuer + month
+fa_index_interaction,193688,0.13822150177576498,0.13428372568510616,issuer + month,issuer + month
+fa_size_interaction,193688,0.1382276235855603,0.13428987546765347,issuer + month,issuer + month
+placebo_hy_index,28697,0.24237686937017022,0.22484567488310347,issuer + month,issuer + month
+placebo_hy_size,28697,0.24236084853703288,0.2248292833322172,issuer + month,issuer + month

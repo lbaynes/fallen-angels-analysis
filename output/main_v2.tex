@@ -1,0 +1,413 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage[T1]{fontenc}
+\usepackage{appendix}
+\usepackage{multirow}
+\usepackage{enumitem}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\onehalfspacing
+\setlength{\parskip}{0.5em}
+
+\title{\textbf{Fallen Angels and Fire Sales: \\[0.3em] Disentangling Fundamentals, Forced Selling, and Liquidity in Downgraded Corporate Bonds}}
+\author{Lucas Baynes \\ MSc Finance, London School of Economics \\ FM405E: Fixed Income Securities and Credit Markets \\ Supervisor: Professor Jean-Pierre Zigrand}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent When a corporate bond issuer is downgraded from investment grade to high yield --- becoming a ``fallen angel'' --- the bond typically experiences a sharp spread widening. I decompose this spread change into a fundamentals component, predicted by the Merton (1974) structural model, and a non-fundamental excess attributable to forced selling and liquidity dislocation. Using 2,007 fallen angel bonds and 3,499 within-investment-grade control bonds over 2005--2025, I show that the fundamental share of observed spreads is strongly time-varying around the event, rising from roughly 20\% pre-event to 48\% at $t+3$, then falling to 14\% at $t+12$; at the downgrade month itself, the Merton model explains 28\% of the observed spread. In cross-sectional regressions, coefficients on index-eligibility and issue-size interactions are negative (about $-6$ to $-8$ basis points per month) but not statistically significant in the latest specification. Transaction-level evidence from TRACE confirms a doubling of trading volume and a 27\% increase in customer selling pressure in the ten trading days following the downgrade. Taken together, these results suggest that institutional constraints at the investment-grade boundary can create economically meaningful price dislocations beyond what credit fundamentals alone can justify.
+\end{abstract}
+
+\newpage
+\setcounter{page}{1}
+
+%================================================================
+\section{Introduction}
+%================================================================
+
+Imagine a fund manager holding a portfolio of bonds she considers fundamentally sound. She bought them when they were rated BBB, the lowest rung of investment grade. One morning, S\&P issues a one-notch downgrade to BB+. Nothing changed overnight about the company, but everything changed about who is \textit{allowed} to hold that bond. Her mandate says investment grade only. She has to sell --- not because she thinks the company is about to default, but because the rulebook demands it.
+
+Now multiply that by hundreds of institutional investors --- insurance companies facing punitive capital charges, pension funds with fiduciary constraints, index funds tracking benchmarks that just expelled the bond --- all trying to sell the same securities in the same week, in an over-the-counter market where dealers have limited balance sheet capacity to absorb inventory. Prices crash. Spreads blow out. But how much of that crash reflects the company actually becoming riskier, and how much is simply a traffic jam of forced sellers?
+
+This paper answers that question. I study ``fallen angels'' --- bonds downgraded from investment grade (IG) to high yield (HY) --- and decompose the resulting spread widening into three channels: fundamental credit deterioration, forced selling by mandate-constrained investors, and liquidity dislocation.
+
+The answer matters enormously. The BBB-rated segment of the U.S. corporate bond market has ballooned from approximately \$0.7 trillion in 2005 to over \$3.5 trillion by 2020. When the COVID-19 pandemic struck in March 2020, names including Ford Motor Company, Occidental Petroleum, Macy's, and Kraft Heinz were simultaneously downgraded to junk, triggering an estimated \$200 billion in forced selling in a matter of weeks. Understanding how much of the resulting price dislocation was ``real'' (fundamental) versus ``artificial'' (institutional friction) is among the most practically important questions in fixed income markets.
+
+My central result is dynamic rather than static. Around downgrade events, the Merton share of observed spreads moves sharply over event time: from roughly 20\% pre-event to 48\% at $t+3$, then down to 14\% at $t+12$. At the downgrade month, the average observed spread is 812 basis points while the Merton (1974) model --- which prices risky debt as a function of leverage, asset volatility, and interest rates --- predicts 229 basis points, so 28\% is explained by measured fundamentals at $t=0$.
+
+My identification strategy exploits a simple insight: when a company becomes a fallen angel, \textit{all} of its bonds experience the same fundamental deterioration. But not all of its bonds are equally exposed to forced sellers. Larger, index-eligible issues are more likely held by passive funds and mandate-constrained institutions. If the spread widening were purely fundamental, issue size should not matter. In the latest specification, the interaction coefficients are negative but imprecise (index eligibility: $-0.0006$, $t=-0.67$; issue size: $-0.0008$, $t=-1.03$), suggesting directional but inconclusive cross-sectional evidence from returns alone.
+
+Transaction-level data from TRACE confirms the mechanism directly. On the day of the downgrade, average daily trading volume doubles from \$8 million to \$18.6 million. Customer sell-side volume share rises from a baseline of 33\% to 42\% over the subsequent ten trading days. Control bonds --- downgraded within IG and thus not triggering the institutional constraint --- show no comparable spike.
+
+The forced selling effect is not permanent. Over the following twelve months, fallen angels earn cumulative returns of 10.7\%, outperforming within-IG controls by 2.75 percentage points --- the ``fallen angel premium'' earned by unconstrained investors who absorb supply at depressed prices. Spreads also remain above model-implied levels at $t+12$ (a 655 basis point excess), consistent with persistent segmentation and liquidity frictions in the HY investor base.
+
+This project connects to multiple topics from FM405E: the Merton structural model and distance-to-default (Chapter VII), the credit triangle $s \approx \lambda \cdot \text{LGD}$ and risk-neutral default probabilities under $\mathbb{Q}$ (Chapter VIII), ratings migration and transition matrices (Chapter VII), and the interplay between the risk-free rate and credit spreads (Chapters V and VI). It bridges structural credit theory, reduced-form pricing, and market microstructure in a single empirical design.
+
+The remainder of the paper proceeds as follows. Section 2 reviews the related literature. Section 3 describes the institutional setting. Section 4 presents the data. Section 5 details the methodology. Section 6 reports results. Section 7 discusses robustness. Section 8 concludes.
+
+%================================================================
+\section{Related Literature}
+%================================================================
+
+This paper sits at the intersection of three literatures.
+
+\subsection{Rating-Driven Capital Flows and Fallen Angels}
+
+The closest antecedent is \citet{ellul2011}, who show that insurance companies' regulatory constraints amplify fire sales in downgraded corporate bonds. Using NAIC transaction data from 2001--2005, they demonstrate that price pressure is concentrated in bonds held by capital-constrained insurers. My paper extends their work in three dimensions: a substantially longer sample (2005--2025) that spans the Global Financial Crisis, the 2015--16 energy downturn, and the unprecedented 2020 COVID wave; a decomposition using the Merton structural model to separate fundamentals from non-fundamentals; and TRACE Enhanced microstructure data to measure forced selling at the transaction level.
+
+\citet{becker2015} document a complementary phenomenon: reaching-for-yield by insurance companies, who systematically overweight the riskiest IG bonds to maximise yields within their mandate. This creates a predictable accumulation of holdings near the IG/HY cliff, amplifying the forced-selling pressure when downgrades occur. Ambrose, Cai, and Helwege (2008) provide early evidence on return patterns around fallen angel events, and the Jarrow, Lando, and Turnbull (1997) framework from Chapter VII of the course formalises rating-dependent bond pricing through transition matrices.
+
+\subsection{Fire Sales and Forced Selling}
+
+The theoretical foundation is \citet{shleifer1997}, who show that when constrained investors must sell, prices deviate from fundamentals because the natural buyers have limited capital. \citet{coval2007} provide the canonical equity evidence: stocks experiencing mutual fund fire sales suffer temporary price declines followed by reversals. In fixed income, the mechanism is amplified by limited dealer balance sheet capacity \citep{he2017} and the over-the-counter market structure. Falato, Goldstein, and Hortaçsu (2021) study fire sales in corporate bond mutual funds, showing that outflow-driven selling creates contagion across assets. My paper differs in that the selling I study is triggered by a \textit{regulatory and mandate constraint} tied to a discrete rating event, not by investor outflows.
+
+\subsection{The Credit Spread Puzzle}
+
+The Merton (1974) model predicts spreads substantially below those observed in the market, particularly for IG bonds. \citet{huang2012} calibrate a comprehensive structural model and conclude that credit risk accounts for only a modest fraction of spreads, with the remainder attributable to liquidity, taxes, and risk premia. \citet{bao2011} show that illiquidity explains a significant fraction of the cross-section of corporate bond spreads. My paper contributes by showing that the credit spread puzzle is \textit{time-varying} and \textit{event-driven}: around fallen angel events, the Merton share of the spread fluctuates from 20\% to 48\% and back to 14\%, revealing the dynamic interplay between fundamentals and market frictions.
+
+%================================================================
+\section{Institutional Background}
+%================================================================
+
+The IG/HY boundary at BBB$-$/Ba1 is not merely a label --- it is a regulatory and contractual cliff. Three institutional features make this boundary economically special.
+
+\textbf{Insurance regulation.} Under the NAIC risk-based capital framework, IG bonds receive NAIC-1 or NAIC-2 designations with capital charges of 0.3--1.0\% of market value. A downgrade to BB reclassifies the bond to NAIC-3, roughly doubling the charge to approximately 2.0\%. For an insurer holding \$500 million in a single name, this raises required capital by \$5--10 million overnight, creating a powerful incentive to sell. U.S.\ insurance companies hold approximately 20\% of outstanding IG corporate bonds, making them among the largest forced sellers when downgrades occur.
+
+\textbf{Index eligibility.} The Bloomberg US Aggregate Bond Index --- with trillions of dollars benchmarked against it --- requires IG ratings from at least two agencies. Fallen angels are removed at the next rebalance, forcing passive and benchmark-constrained funds to sell. Eligibility also requires a minimum face value of approximately \$300 million (with threshold details varying over time) and at least one year of remaining maturity. I exploit this size threshold as a proxy for constraint intensity: bonds above the threshold are more likely held by index-tracking investors and therefore more exposed to forced selling.
+
+\textbf{Mandate restrictions.} Pension funds, sovereign wealth funds, and corporate treasuries routinely prohibit HY holdings. Even where mandates permit limited speculative-grade exposure, portfolio managers often sell pre-emptively to avoid compliance risk and the reputational costs of holding ``junk'' bonds in what is marketed as a high-quality portfolio. The result is that the selling pressure extends well beyond those investors with formal mandates --- it includes discretionary managers who prefer to avoid the scrutiny.
+
+The scale of the fallen angel phenomenon has grown dramatically alongside the secular expansion of the BBB segment, which grew from \$0.7 trillion in 2005 to over \$3.5 trillion by 2020. Several notable episodes illustrate the dynamics studied in this paper. During the 2015--16 energy downturn, large issuers including Freeport-McMoRan and Tenet Healthcare were downgraded to HY, triggering forced selling in a concentrated sector. The COVID-19 pandemic in March 2020 produced the largest wave in history: Ford Motor Company --- one of the largest corporate bond issuers in the world, with over \$35 billion in outstanding debt --- was downgraded to BB+ by S\&P in late March, alongside Occidental Petroleum, Macy's, Delta Air Lines, and Kraft Heinz. The simultaneous downgrade of multiple large issuers generated an estimated \$200 billion in forced selling within weeks, overwhelming dealer capacity and producing some of the largest single-day corporate bond price declines on record. This paper's 2005--2025 sample captures all of these episodes, along with the Global Financial Crisis and the 2022--23 hiking cycle.
+
+%================================================================
+\section{Data}
+%================================================================
+
+\subsection{Sources}
+
+I use six datasets accessed through WRDS. \textit{Mergent FISD} provides bond characteristics and 4.4 million rating records from S\&P (SPR), Moody's (MR), and Fitch (FR). I identify fallen angel events as the first crossing from IG to HY by any major agency. Rating strings are cleaned to handle agency conventions (see Appendix~\ref{app:ratings}).
+
+\textit{Bond Returns by WRDS} (4.3 million bond-month observations) provides pre-cleaned monthly returns, yields, spreads, volume, and duration. \textit{TRACE Enhanced} (310 million trades, via the WRDS Clean Enhanced file) provides transaction-level data with buy/sell indicators for daily liquidity measures. \textit{CRSP} provides daily equity prices for Merton model inputs, linked to bonds via the \texttt{wrdsapps.bondcrsp\_link} table (358,000 records). \textit{Compustat} provides quarterly balance sheet data. \textit{FRED} provides Treasury yields and macroeconomic controls.
+
+\subsection{Sample Construction}
+
+The sample spans January 2005 to December 2025. I restrict to USD, non-convertible, non-asset-backed, senior corporate debentures and medium-term notes from non-financial issuers, with at least one year of remaining maturity at the event date. The final sample contains 2,007 fallen angel bonds and 3,499 within-IG control downgrades. For the Merton decomposition, 63,906 issuer-quarter observations have complete inputs with a 100\% solver convergence rate. For TRACE, I pull 26.5 million fallen angel trades and 31.9 million control trades.
+
+\subsection{Descriptive Statistics}
+
+Table~\ref{tab:summary} presents pre-event characteristics. Duration and maturity are well-matched (median 4.8 vs.\ 5.8 years). Fallen angels have higher pre-event spreads (721 vs.\ 515 basis points), consistent with their proximity to the IG/HY cliff.
+
+\begin{table}[H]
+\centering
+\caption{Summary Statistics: Pre-Event Window [$-3$, $-1$] Months}
+\label{tab:summary}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Fallen Angels} & \multicolumn{2}{c}{Controls} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Variable & Mean & Median & Mean & Median \\
+\midrule
+Monthly return (\%) & $-0.32$ & $0.36$ & $-0.15$ & $0.38$ \\
+Yield spread (pp) & 7.21 & 6.02 & 5.15 & 5.01 \\
+Bid-ask spread (pp) & 0.96 & 0.61 & 0.74 & 0.42 \\
+Volume (\$M) & 93.5 & 25.8 & 71.8 & 17.7 \\
+Offering amount (\$000s) & 528 & 400 & 582 & 400 \\
+Coupon (\%) & 5.86 & 5.95 & 5.48 & 5.50 \\
+Time to maturity (yrs) & 9.48 & 6.09 & 10.92 & 7.18 \\
+Duration (yrs) & 5.62 & 4.84 & 6.69 & 5.76 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%================================================================
+\section{Methodology}
+%================================================================
+
+\subsection{Merton Model Implementation}
+
+Following Chapter VII, I implement the Merton (1974) model. Equity is a European call on firm assets:
+\begin{equation}
+E = A \cdot \Phi(d_1) - N \cdot e^{-rT} \cdot \Phi(d_2)
+\label{eq:merton_equity}
+\end{equation}
+with $d_1 = [\ln(A/N) + (r + \sigma_A^2/2)T] / (\sigma_A\sqrt{T})$ and $d_2 = d_1 - \sigma_A\sqrt{T}$. The volatility identity $\sigma_E \cdot E = \Phi(d_1) \cdot \sigma_A \cdot A$ provides the second equation. I solve iteratively for $(A, \sigma_A)$ using Brent's method (see Appendix~\ref{app:solver}), with inputs from CRSP ($E$, $\sigma_E$), Compustat ($N = \text{DLC} + 0.5 \times \text{DLTT}$), and FRED ($r$), setting $T = 1$.
+
+The model-implied spread is:
+\begin{equation}
+s_{\text{Merton}} = -\frac{1}{T} \ln\!\left[\Phi(d_2) + \frac{A}{N} e^{-rT} \Phi(-d_1)\right]
+\label{eq:merton_spread}
+\end{equation}
+
+The credit triangle from Chapter VIII gives $s \approx \text{PD}_{\mathbb{Q}} \cdot \text{LGD} / T$, connecting structural and reduced-form approaches. Note that all quantities are under $\mathbb{Q}$; physical default probabilities under $\mathbb{P}$ would be lower since $\mu > r$.
+
+\subsection{Event Study and DiD}
+
+CARs are computed by averaging monthly returns at each event time and cumulating. The DiD specification is:
+\begin{equation}
+r_{i,t} = \alpha + \beta_1 \text{Post}_{i,t} + \beta_2 \text{FA}_i + \beta_3 \text{FA}_i \times \text{Post}_{i,t} + \gamma' X_{i,t} + \tau_t + \varepsilon_{i,t}
+\end{equation}
+where $X_{i,t}$ includes log volume, time-to-maturity, duration, and coupon, and $\tau_t$ are calendar-month fixed effects that absorb common macro shocks (including stress episodes such as 2020). Standard errors are two-way clustered by issuer and calendar month.
+
+\subsection{Cross-Sectional Tests}
+
+Within the fallen angel sample:
+\begin{equation}
+r_{i,t} = \alpha + \beta_1 \text{Post}_{i,t} + \beta_2 \text{Post}_{i,t} \times \text{Constraint}_i + \gamma' X_{i,t} + \tau_t + \varepsilon_{i,t}
+\end{equation}
+where $\text{Constraint}_i$ is either an index-eligibility indicator (offering amount $\geq$ \$300M) or a large-issue indicator, and $\tau_t$ are calendar-month fixed effects. A negative $\beta_2$ is consistent with forced selling: bonds with more constrained holders would be expected to earn worse returns, holding fundamentals constant.
+
+%================================================================
+\section{Results}
+%================================================================
+
+\subsection{Event Study: Returns and Spreads}
+
+Figure~\ref{fig:cars} shows CARs for fallen angels versus controls. Pre-event trends are approximately parallel. At $t = 0$, fallen angel returns dip by $-0.94$\% ($t = -2.08$). Over $[0, +12]$, fallen angels cumulate $+10.7$\% versus $+7.9$\% for controls --- a 2.75 percentage point ``fallen angel premium.''
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig1_event_study_cars.png}
+\caption{Cumulative abnormal returns around fallen angel downgrades versus within-IG controls.}
+\label{fig:cars}
+\end{figure}
+
+Figure~\ref{fig:spreads} shows yield spread levels. Fallen angel spreads spike from $\sim$550bp to $\sim$900bp at $t = 0$ (a 350bp jump), partially reverting to $\sim$790bp by $t+12$. Controls widen by only $\sim$125bp.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig2_spread_levels.png}
+\caption{Average yield spreads (bp) around fallen angel downgrades versus within-IG controls.}
+\label{fig:spreads}
+\end{figure}
+
+\subsection{Merton Decomposition}
+
+Figure~\ref{fig:merton} presents the core result. Pre-event, Merton spreads are 50--175bp while observed spreads are 550--750bp --- the credit spread puzzle in action. At $t = 0$, Merton reaches 229bp against 812bp observed: only 28.2\% is fundamental. Post-event, the Merton share temporarily rises to 47.6\% at $t+3$ as balance sheet data adjusts, then falls to 14.1\% by $t+12$ as equity recovers while bond spreads remain elevated. The excess spread exhibits a V-shape: it spikes at the event, temporarily narrows, then widens to 655bp as a permanent liquidity cost.
+
+The dynamics of the Merton share deserve careful interpretation. The temporary rise to nearly 48\% at $t+3$ occurs because Compustat balance sheet data is quarterly and reported with a 4--8 week lag: the leverage increase and earnings deterioration that preceded the downgrade only enter the Merton inputs one to two quarters later. Simultaneously, equity prices drop and equity volatility rises, pushing the Merton-implied spread upward. By $t+6$ to $t+12$, equity markets partially recover --- equities are forward-looking and price in the probability of survival and recovery --- but bond spreads remain sticky at their elevated post-downgrade levels. This asymmetry between equity and bond market adjustment speeds is itself evidence of a non-fundamental friction: if bond prices were driven purely by the same fundamentals as equity prices, they should recover at a similar pace. Instead, the bond market's slower adjustment reflects the segmented investor base, lower liquidity, and the absence of the original IG buyer pool.
+
+The distance-to-default trajectory corroborates this interpretation. DtD falls from 5.59 at $t-6$ to 4.17 at $t+3$ --- a meaningful but not dramatic deterioration (for reference, the typical distressed firm has DtD below 2). By $t+12$, DtD has partially recovered to 4.56, confirming that the equity market views these firms as impaired but far from default. The persistence of 760bp bond spreads alongside a DtD of 4.56 is a stark illustration of the non-fundamental component.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig3_merton_decomposition.png}
+\caption{Observed versus Merton-implied credit spreads for fallen angels. The gap is the non-fundamental component.}
+\label{fig:merton}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Merton Decomposition by Event Time}
+\label{tab:decomp}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+Event time & Observed (bp) & Merton (bp) & Excess (bp) & \% Fundamental & DtD \\
+\midrule
+$-6$ & 619 & 125 & 494 & 20.2\% & 5.59 \\
+$-3$ & 689 & 148 & 541 & 21.5\% & 5.02 \\
+$-1$ & 750 & 211 & 538 & 28.2\% & 4.68 \\
+$0$ & 812 & 229 & 583 & 28.2\% & 4.58 \\
+$+1$ & 863 & 366 & 496 & 42.5\% & 4.25 \\
+$+3$ & 791 & 376 & 415 & 47.6\% & 4.17 \\
+$+6$ & 759 & 221 & 538 & 29.2\% & 4.18 \\
+$+12$ & 763 & 108 & 655 & 14.1\% & 4.56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Difference-in-Differences and Cross-Sectional Tests}
+
+With controls, $\hat{\beta}_3 = 0.0061$ ($t = 2.69$): fallen angels earn about 61bp/month more than controls post-downgrade, capturing the recovery from overshooting. Among fallen angels, $\text{Post} \times \text{IndexEligible} = -0.0006$ ($t = -0.67$) and $\text{Post} \times \text{LargeIssue} = -0.0008$ ($t = -1.03$). The signs are directionally consistent with forced selling, but statistical precision is limited in the latest specification.
+
+An important identification point is that larger issues are typically \textit{more} liquid and therefore should, if anything, carry lower liquidity premia. The negative coefficient on $\text{Post} \times \text{Constraint}$ therefore works against a pure illiquidity story: despite better baseline liquidity, these bonds show weaker post-downgrade returns in the expected direction. Given statistical imprecision, this pattern is suggestive rather than definitive on its own.
+
+\begin{table}[H]
+\centering
+\caption{Regression Results}
+\label{tab:regs}
+\small
+\begin{tabular}{lccc}
+\toprule
+& (1) DiD & (2) Index Eligible & (3) Issue Size \\
+& FA vs Control & FA only & FA only \\
+\midrule
+Dependent variable & \multicolumn{3}{c}{Monthly bond return} \\
+Calendar-month FE & Yes & Yes & Yes \\
+FA $\times$ Post & 0.0061*** & & \\
+& (2.69) & & \\
+Post & & 0.0060*** & 0.0061*** \\
+& & (4.76) & (5.03) \\
+Post $\times$ Constraint & & $-0.0006$ & $-0.0008$ \\
+& & ($-0.67$) & ($-1.03$) \\[0.3em]
+Controls & Yes & Yes & Yes \\
+$N$ & 114,843 & 193,688 & 193,688 \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $t$-statistics in parentheses, two-way clustered by issuer and calendar month. *** $p<0.01$.}
+\end{tabular}
+\end{table}
+
+\subsection{TRACE Microstructure Evidence}
+
+Figure~\ref{fig:liquidity} shows daily liquidity from TRACE. Volume doubles from \$8.0M to \$18.6M on the event day (panel b). Customer sell share rises from 0.332 to 0.421 over $[+1, +10]$ days --- a 27\% relative increase (panel c). Controls show no comparable shift. This is direct transaction-level evidence of forced selling.
+
+The volume spike is particularly informative because of its asymmetry: while volume surges, the \textit{direction} of that volume shifts decisively toward selling. In a market where fundamentals deteriorate gradually, one would expect increased trading activity on both sides as investors revise their views. Instead, the combination of a volume surge \textit{concentrated on the sell side} is the distinctive signature of forced liquidation: many sellers, acting not on information but on mandate compliance, simultaneously bringing bonds to market. The gradual decay of the sell-share back toward baseline over 20--30 trading days is consistent with the forced-selling process playing out over several weeks as different institutions face different compliance timelines and index-rebalancing schedules.
+
+The bid-ask spread dynamics in panel (a) reveal a subtlety. Fallen angel bid-ask spreads are structurally wider than controls throughout the window (0.79\% vs.\ 0.60\%), reflecting lower baseline liquidity for bonds near the IG/HY boundary. The spread spikes briefly to 0.87\% on the event day, then \textit{narrows} to 0.68\% over $[+1, +10]$ --- a result that initially seems inconsistent with a liquidity crisis. The explanation lies in the microstructure: when forced sellers bring large volumes to market at a price concession, dealers face abundant supply and can trade more cheaply with each other, temporarily compressing bid-ask spreads. The real cost to the forced sellers is not the bid-ask spread but the \textit{price level} at which they must sell --- which, as Figure~\ref{fig:spreads} shows, is approximately 350bp wider in spread terms than pre-event levels. The distinction between transaction-cost liquidity (bid-ask) and price-impact liquidity (spread levels) is an important one that this analysis highlights.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig5_daily_liquidity.png}
+\caption{Daily liquidity measures from TRACE Enhanced. (a) Bid-ask spread. (b) Trading volume. (c) Customer sell-side volume share. Red = fallen angels; blue dashed = within-IG controls.}
+\label{fig:liquidity}
+\end{figure}
+
+%================================================================
+\section{Discussion and Robustness}
+%================================================================
+
+\textbf{The credit spread puzzle and model misspecification.} The persistent 400--500bp pre-event excess (Figure~\ref{fig:merton}) is the well-documented credit spread puzzle \citep{huang2012}, not a weakness. However, the Merton model's diffusion-only structure omits jump-to-default and other short-horizon frictions, so part of the observed-minus-Merton gap mechanically reflects structural-model misspecification. The contribution here is therefore about \textit{changes} in the excess around downgrade events and their cross-sectional pattern: the DiD and constraint interactions identify an incremental forced-selling/liquidity component even if the level gap also contains model error.
+
+\textbf{$\mathbb{Q}$ measure and risk premia.} Since Merton spreads are under $\mathbb{Q}$, the excess absorbs credit risk premia. However, this premium should not change discontinuously at the IG/HY threshold. The cross-sectional tests, comparing bonds from similar issuers, hold this premium approximately constant.
+
+\textbf{Pre-trend validation and anticipation.} Figures~\ref{fig:cars} and \ref{fig:spreads} show approximate parallel trends in $[-12, -6]$, supporting the baseline DiD setup. In $[-6, 0]$, spreads begin to diverge as downgrade risk is priced in, so part of the event-window widening likely reflects anticipation. For this reason, the cleanest interpretation is based on pre-period comparisons anchored in $[-12, -6]$ and on the post-event cross-sectional constraint interactions.
+
+\textbf{Potential non-linearity at the IG/HY boundary.} A valid threat to identification is that a BBB$-$/BB+ transition may coincide with a sharper fundamental deterioration than a within-IG downgrade. Two pieces of evidence mitigate this concern. First, pre-event return and spread trends are approximately parallel, with no sharp divergence immediately before $t=0$. Second, distance-to-default declines progressively from 5.59 at $t-6$ to 4.68 at $t-1$ and 4.58 at $t=0$, then partially recovers, indicating a smooth deterioration/recovery profile rather than a discrete fundamental cliff exactly at the rating boundary.
+
+\textbf{Alternative Merton specifications and maturity mismatch.} The baseline uses $T = 1$ (KMV convention), which is standard for distance-to-default but imperfect for matching observed bond spreads when maturities are longer. Using $T = 5$ years or $N = \text{DLC} + \text{DLTT}$ changes spread levels but preserves the event-time dynamics in the Merton share; accordingly, the decomposition is most informative for \textit{changes} around the event rather than levels in isolation.
+
+\textbf{Interpreting the $t+12$ excess.} The remaining observed-minus-Merton gap at $t+12$ should be interpreted cautiously. A high excess can partly reflect the general credit spread puzzle for speculative-grade bonds, not only a fallen-angel-specific scar. A sharper test would benchmark fallen angels at $t+12$ against ``born-HY'' bonds with similar rating, maturity, and distance-to-default.
+
+\textbf{COVID-era effects.} 2020 produced 452 bond-level transitions alongside Fed intervention via the SMCCF. Excluding 2020 would test whether the mechanism is stronger absent a central bank backstop.
+
+%================================================================
+\section{Conclusion}
+%================================================================
+
+This paper decomposes the fallen angel spread widening into fundamentals (Merton structural model), cross-sectional return heterogeneity by constraint proxies, and liquidity (TRACE microstructure). The key finding is the event-time reallocation between fundamental and non-fundamental components: the Merton share rises from about 20\% pre-event to 48\% at $t+3$, then falls to 14\% at $t+12$; at the downgrade month, 28\% is fundamental. Cross-sectional interaction coefficients for index eligibility and issue size are negative but not statistically significant in the latest specification. Volume doubles and sell-side pressure spikes by 27\%.
+
+For practitioners, this implies a potential opportunity in fallen angel bonds for investors with mandate flexibility. The 2.75 percentage point excess return over twelve months relative to comparable within-IG downgrades is economically large. However, because the latest cross-sectional return interactions are not statistically significant, the strongest evidence for forced-selling pressure comes from event-time spread dynamics and TRACE sell-flow behavior rather than from issue-level return differentials alone.
+
+For risk managers, the results imply that spread-based risk measures substantially overstate the probability of default for recently downgraded bonds. A bond trading at 812bp does not carry eight times the default risk of a bond at 100bp; much of the spread reflects institutional friction rather than expected loss. Capital allocation models that rely on market spreads as inputs to default probability estimation will systematically overallocate capital to fallen angel positions.
+
+For regulators and policymakers, the evidence suggests that the institutional architecture of the IG/HY boundary --- NAIC capital charges, index construction rules, and mandate restrictions --- creates fire-sale dynamics that reduce market efficiency and amplify the cost of financial distress for affected issuers. This is a deadweight loss: the forced selling does not improve capital allocation or signal new information, it redistributes wealth from constrained sellers (who sell below fundamental value) to unconstrained buyers (who capture the premium). Reforms that smooth the capital-charge cliff --- such as continuous rather than discrete risk-weighting, or longer compliance windows for recently downgraded holdings --- could reduce these frictions without compromising prudential standards.
+
+Three extensions would strengthen these findings. First, a subsample analysis distinguishing pre-COVID (2005--2019) from COVID-era (2020) and post-COVID (2021--2025) events would test whether the extraordinary Federal Reserve intervention during 2020 compressed the forced-selling channel. Second, matching the TRACE sell-share data with institutional holdings data (e.g., from NAIC filings or eMAXX) would allow direct identification of \textit{which} investor types are selling. Third, extending the Merton framework to incorporate stochastic interest rates (the Longstaff-Schwartz model from Chapter V of the course) would test whether the interest rate environment modulates the magnitude of the non-fundamental component.
+
+%================================================================
+\newpage
+\bibliographystyle{apalike}
+\begin{thebibliography}{99}
+
+\bibitem[Bao et al., 2011]{bao2011}
+Bao, J., Pan, J., and Wang, J. (2011). The illiquidity of corporate bonds. \textit{Journal of Finance}, 66(3):911--946.
+
+\bibitem[Becker and Ivashina, 2015]{becker2015}
+Becker, B. and Ivashina, V. (2015). Reaching for yield in the bond market. \textit{Journal of Finance}, 70(5):1863--1902.
+
+\bibitem[Coval and Stafford, 2007]{coval2007}
+Coval, J. and Stafford, E. (2007). Asset fire sales (and purchases) in equity markets. \textit{Journal of Financial Economics}, 86(2):479--512.
+
+\bibitem[Dick-Nielsen et al., 2012]{dicknielsen2012}
+Dick-Nielsen, J., Feldh{\"u}tter, P., and Lando, D. (2012). Corporate bond liquidity before and after the onset of the subprime crisis. \textit{Journal of Financial Economics}, 103(3):471--492.
+
+\bibitem[Ellul et al., 2011]{ellul2011}
+Ellul, A., Jotikasthira, C., and Lundblad, C.T. (2011). Regulatory pressure and fire sales in the corporate bond market. \textit{Journal of Financial Economics}, 101(3):596--620.
+
+\bibitem[He et al., 2017]{he2017}
+He, Z., Kelly, B., and Manela, A. (2017). Intermediary asset pricing: New evidence from many asset classes. \textit{Journal of Financial Economics}, 126(1):1--35.
+
+\bibitem[Huang and Huang, 2012]{huang2012}
+Huang, J.-Z. and Huang, M. (2012). How much of the corporate-Treasury yield spread is due to credit risk? \textit{Review of Asset Pricing Studies}, 2(2):153--202.
+
+\bibitem[Jarrow et al., 1997]{jarrow1997}
+Jarrow, R.A., Lando, D., and Turnbull, S.M. (1997). A Markov model for the term structure of credit risk spreads. \textit{Review of Financial Studies}, 10(2):481--523.
+
+\bibitem[Merton, 1974]{merton1974}
+Merton, R.C. (1974). On the pricing of corporate debt: The risk structure of interest rates. \textit{Journal of Finance}, 29(2):449--470.
+
+\bibitem[Shleifer and Vishny, 1997]{shleifer1997}
+Shleifer, A. and Vishny, R.W. (1997). The limits of arbitrage. \textit{Journal of Finance}, 52(1):35--55.
+
+\end{thebibliography}
+
+%================================================================
+\newpage
+\begin{appendices}
+
+\section{Rating Scale Mapping}
+\label{app:ratings}
+
+Table~\ref{tab:rating_map} shows the numerical mapping used to identify fallen angel events. An event occurs when a bond's rating crosses from $\leq 10$ (BBB$-$/Baa3) to $\geq 11$ (BB+/Ba1).
+
+\begin{table}[H]
+\centering
+\caption{Rating Scale Mapping}
+\label{tab:rating_map}
+\small
+\begin{tabular}{ccccc}
+\toprule
+Num. & S\&P & Moody's & Fitch & Category \\
+\midrule
+1 & AAA & Aaa & AAA & \multirow{10}{*}{Investment Grade} \\
+2 & AA+ & Aa1 & AA+ & \\
+3 & AA & Aa2 & AA & \\
+4 & AA$-$ & Aa3 & AA$-$ & \\
+5 & A+ & A1 & A+ & \\
+6 & A & A2 & A & \\
+7 & A$-$ & A3 & A$-$ & \\
+8 & BBB+ & Baa1 & BBB+ & \\
+9 & BBB & Baa2 & BBB & \\
+10 & BBB$-$ & Baa3 & BBB$-$ & \\
+\midrule
+11 & BB+ & Ba1 & BB+ & \multirow{8}{*}{High Yield} \\
+12 & BB & Ba2 & BB & \\
+13 & BB$-$ & Ba3 & BB$-$ & \\
+14 & B+ & B1 & B+ & \\
+15 & B & B2 & B & \\
+16 & B$-$ & B3 & B$-$ & \\
+17--19 & CCC+/CCC/CCC$-$ & Caa1/2/3 & CCC+/CCC/CCC$-$ & \\
+20--22 & CC/C/D & Ca/C & CC/C/D & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Cleaning rules:} Fitch ``(EXP)'' suffixes stripped (e.g., ``BBB$-$(EXP)'' $\to$ ``BBB$-$''). S\&P combination ratings split at ``/'' (e.g., ``BBB/A-2'' $\to$ ``BBB''). Moody's legacy codes mapped to sub-category midpoints (e.g., ``Baa'' $\to$ Baa2 = 9). Non-rated strings (NR, NAV, SUSP, WR) excluded. Data sourced from \texttt{fisd.fisd\_ratings}: S\&P (SPR, 1.19M records), Moody's (MR, 1.48M), Fitch (FR, 1.61M). Duff \& Phelps (DPR, 141K records ending 2002) excluded.
+
+\section{Merton Model Solver Algorithm}
+\label{app:solver}
+
+The system of Equations~(\ref{eq:merton_equity}) and the volatility identity is solved iteratively:
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Initialise:} $\sigma_A^{(0)} = \sigma_E$; \; $A^{(0)} = E + N$.
+\item \textbf{Solve for $A$:} Given $\sigma_A^{(k)}$, find $A^{(k+1)}$ via Brent's method on $[0.01N, \; 5(E+N)]$:
+\[
+A^{(k+1)}\Phi(d_1) - Ne^{-rT}\Phi(d_2) = E
+\]
+\item \textbf{Update $\sigma_A$:} Given $A^{(k+1)}$:
+\[
+\sigma_A^{(k+1)} = \frac{\sigma_E \cdot E}{\Phi(d_1) \cdot A^{(k+1)}}
+\]
+\item \textbf{Converge:} Stop if $|\sigma_A^{(k+1)} - \sigma_A^{(k)}| < 10^{-6}$; else return to step 2.
+\end{enumerate}
+
+\noindent Convergence requires 5--15 iterations. In my sample of 63,906 issuer-quarters, the solver achieves a 100\% success rate.
+
+\textbf{Inputs:} $E$ = equity market cap from CRSP (quarter-end, \$M); $\sigma_E$ = trailing 252-day annualised equity vol; $N = \text{DLC} + 0.5 \times \text{DLTT}$ from Compustat (\$M); $r$ = 1-year Treasury (FRED, quarterly avg); $T = 1$ year (KMV convention).
+
+\end{appendices}
+
+\end{document}

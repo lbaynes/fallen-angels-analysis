@@ -1,0 +1,10 @@
+wrds
+pandas
+numpy
+pyarrow
+pandas-datareader
+scipy
+statsmodels
+linearmodels
+matplotlib
+seaborn
